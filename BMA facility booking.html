@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMA Maritime Academy - Multi-User Booking System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1a2a6c, #2a4d8e);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+        
+        .logo-icon {
+            font-size: 2.5rem;
+            margin-right: 15px;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .sync-status {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        .sync-online {
+            color: #27ae60;
+            border-left: 4px solid #27ae60;
+        }
+        
+        .sync-offline {
+            color: #e74c3c;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .facility-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .facility-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .facility-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .facility-header {
+            padding: 15px;
+            background: #2a4d8e;
+            color: white;
+            display: flex;
+            align-items: center;
+        }
+        
+        .facility-icon {
+            font-size: 1.8rem;
+            margin-right: 10px;
+        }
+        
+        .facility-body {
+            padding: 20px;
+        }
+        
+        .price-tag {
+            background: #27ae60;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 10px 0;
+        }
+        
+        .capacity {
+            color: #666;
+            font-size: 0.9rem;
+            margin: 5px 0;
+        }
+        
+        .booking-form {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .form-title {
+            margin-bottom: 20px;
+            color: #1a2a6c;
+            border-bottom: 2px solid #eaeaea;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .payment-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border-left: 4px solid #1a2a6c;
+        }
+        
+        .payment-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #27ae60;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        button {
+            background: #1a2a6c;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background 0.3s ease;
+            margin-right: 10px;
+        }
+        
+        button:hover {
+            background: #2a4d8e;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-success {
+            background: #27ae60;
+        }
+        
+        .btn-success:hover {
+            background: #219653;
+        }
+        
+        .bookings-table {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        .notification {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .error {
+            background: #ffe6e6;
+            color: #d63031;
+            border-left: 4px solid #d63031;
+        }
+        
+        .success {
+            background: #e6f7e6;
+            color: #27ae60;
+            border-left: 4px solid #27ae60;
+        }
+        
+        .status-booked {
+            background: #ffeaa7;
+            color: #e17055;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-available {
+            background: #a5f3a5;
+            color: #27ae60;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .payment-paid {
+            background: #27ae60;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .payment-pending {
+            background: #e74c3c;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .price-display {
+            font-weight: bold;
+            color: #1a2a6c;
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            color: #666;
+            border-top: 1px solid #eaeaea;
+        }
+        
+        @media (max-width: 768px) {
+            .facility-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <div class="logo-icon">⚓</div>
+                <div>
+                    <h1>BMA Maritime Academy</h1>
+                    <div class="subtitle">Multi-User Facility Booking System</div>
+                </div>
+            </div>
+            <div class="sync-status" id="syncStatus">
+                🔄 Connecting to database...
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="facility-cards">
+            <div class="facility-card">
+                <div class="facility-header">
+                    <div class="facility-icon">🏊</div>
+                    <h3>Swimming Pool</h3>
+                </div>
+                <div class="facility-body">
+                    <div class="price-tag">KSh 30,000 per day</div>
+                    <p>Olympic-sized swimming pool available for swimming galas and events.</p>
+                    <div class="capacity"><strong>Capacity:</strong> 50 people for galas</div>
+                    <p><strong>Current Status:</strong> <span id="pool-status" class="status-available">Available</span></p>
+                </div>
+            </div>
+            
+            <div class="facility-card">
+                <div class="facility-header">
+                    <div class="facility-icon">🏛️</div>
+                    <h3>Main Conference Hall</h3>
+                </div>
+                <div class="facility-body">
+                    <div class="price-tag">KSh 10,000 per day</div>
+                    <p>Large conference facility with audio-visual equipment.</p>
+                    <div class="capacity"><strong>Capacity:</strong> 100 people</div>
+                    <p><strong>Current Status:</strong> <span id="conference-status" class="status-available">Available</span></p>
+                </div>
+            </div>
+            
+            <div class="facility-card">
+                <div class="facility-header">
+                    <div class="facility-icon">🎭</div>
+                    <h3>Amphitheatre</h3>
+                </div>
+                <div class="facility-body">
+                    <div class="price-tag">KSh 50,000 per day</div>
+                    <p>Open-air amphitheatre for large events and performances.</p>
+                    <div class="capacity"><strong>Capacity:</strong> 1,000 people</div>
+                    <p><strong>Current Status:</strong> <span id="amphitheatre-status" class="status-available">Available</span></p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="notification" id="notification">
+            <!-- Notification messages will appear here -->
+        </div>
+        
+        <div class="booking-form">
+            <h2 class="form-title">Add New Booking</h2>
+            <form id="bookingForm">
+                <div class="form-group">
+                    <label for="facility">Select Facility</label>
+                    <select id="facility" required onchange="updatePrice()">
+                        <option value="">-- Choose a facility --</option>
+                        <option value="swimming-pool">Swimming Pool - KSh 30,000/day</option>
+                        <option value="conference-hall">Main Conference Hall - KSh 10,000/day</option>
+                        <option value="amphitheatre">Amphitheatre - KSh 50,000/day</option>
+                    </select>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bookingDate">Booking Date</label>
+                        <input type="date" id="bookingDate" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bookingTime">Booking Time</label>
+                        <select id="bookingTime" required>
+                            <option value="">-- Select time --</option>
+                            <option value="08:00-10:00">08:00 AM - 10:00 AM</option>
+                            <option value="10:00-12:00">10:00 AM - 12:00 PM</option>
+                            <option value="12:00-14:00">12:00 PM - 02:00 PM</option>
+                            <option value="14:00-16:00">02:00 PM - 04:00 PM</option>
+                            <option value="16:00-18:00">04:00 PM - 06:00 PM</option>
+                            <option value="Full Day">Full Day (08:00 AM - 06:00 PM)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bookerName">Booker Name/Organization</label>
+                        <input type="text" id="bookerName" placeholder="Enter booker's name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contactNumber">Contact Number</label>
+                        <input type="tel" id="contactNumber" placeholder="Enter contact number" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="purpose">Purpose of Booking</label>
+                    <input type="text" id="purpose" placeholder="Enter purpose of booking" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="attendees">Expected Number of Attendees</label>
+                    <input type="number" id="attendees" placeholder="Enter number of attendees" min="1" required>
+                </div>
+                
+                <div class="price-display" id="priceDisplay">
+                    Selected Facility Price: KSh 0
+                </div>
+                
+                <div class="payment-section">
+                    <h3>Payment Status</h3>
+                    <div class="payment-toggle">
+                        <label>Mark as Paid:</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="paymentStatus">
+                            <span class="slider"></span>
+                        </label>
+                        <span id="paymentStatusText">Not Paid</span>
+                    </div>
+                    
+                    <div class="form-group" id="paymentDetails" style="display: none;">
+                        <label for="paymentDate">Payment Date</label>
+                        <input type="date" id="paymentDate">
+                    </div>
+                </div>
+                
+                <button type="submit">Add Booking</button>
+                <button type="button" class="btn-secondary" onclick="clearForm()">Clear Form</button>
+                <button type="button" class="btn-success" onclick="refreshData()">🔄 Refresh Data</button>
+            </form>
+        </div>
+        
+        <div class="bookings-table">
+            <h2 class="form-title">Current Bookings (Shared Database)</h2>
+            <table id="bookingsTable">
+                <thead>
+                    <tr>
+                        <th>Facility</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Booker</th>
+                        <th>Attendees</th>
+                        <th>Purpose</th>
+                        <th>Price</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="bookingsList">
+                    <tr>
+                        <td colspan="9" style="text-align: center;">Loading bookings from database...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>BMA Maritime Academy Multi-User Booking System &copy; 2023 | Connected to Google Sheets Database</p>
+        </div>
+    </footer>
+
+    <script>
+        // === CONFIGURATION - UPDATE THESE VALUES ===
+        const SHEET_ID = 'YOUR_GOOGLE_SHEET_ID_HERE'; // Replace with your Google Sheet ID
+        const API_KEY = 'YOUR_GOOGLE_API_KEY_HERE';   // Replace with your Google API Key
+        // ===========================================
+
+        // Facility pricing and capacities
+        const facilityPrices = {
+            'swimming-pool': 30000,
+            'conference-hall': 10000,
+            'amphitheatre': 50000
+        };
+
+        const facilityCapacities = {
+            'swimming-pool': 50,
+            'conference-hall': 100,
+            'amphitheatre': 1000
+        };
+
+        // Global bookings array
+        let bookings = [];
+
+        // DOM elements
+        const bookingForm = document.getElementById('bookingForm');
+        const bookingsList = document.getElementById('bookingsList');
+        const notification = document.getElementById('notification');
+        const syncStatus = document.getElementById('syncStatus');
+        const paymentStatus = document.getElementById('paymentStatus');
+        const paymentStatusText = document.getElementById('paymentStatusText');
+        const paymentDetails = document.getElementById('paymentDetails');
+        const priceDisplay = document.getElementById('priceDisplay');
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            setupPaymentToggle();
+            loadBookingsFromSheet();
+            setInterval(loadBookingsFromSheet, 30000); // Auto-refresh every 30 seconds
+        });
+
+        // Setup payment toggle
+        function setupPaymentToggle() {
+            paymentStatus.addEventListener('change', function() {
+                if (this.checked) {
+                    paymentStatusText.textContent = "Paid";
+                    paymentDetails.style.display = 'block';
+                    document.getElementById('paymentDate').valueAsDate = new Date();
+                } else {
+                    paymentStatusText.textContent = "Not Paid";
+                    paymentDetails.style.display = 'none';
+                }
+            });
+        }
+
+        // Update price display
+        function updatePrice() {
+            const facility = document.getElementById('facility').value;
+            if (facility && facilityPrices[facility]) {
+                const price = facilityPrices[facility];
+                priceDisplay.textContent = `Selected Facility Price: KSh ${price.toLocaleString()}`;
+                
+                const capacity = facilityCapacities[facility];
+                const attendeesInput = document.getElementById('attendees');
+                attendeesInput.max = capacity;
+                attendeesInput.placeholder = `Max: ${capacity} people`;
+            } else {
+                priceDisplay.textContent = 'Selected Facility Price: KSh 0';
+            }
+        }
+
+        // Load bookings from Google Sheets
+        async function loadBookingsFromSheet() {
+            try {
+                syncStatus.textContent = "🔄 Syncing with database...";
+                syncStatus.className = "sync-status sync-offline";
+                
+                const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/Sheet1!A2:L?key=${API_KEY}`);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch data from Google Sheets');
+                }
+                
+                const data = await response.json();
+                
+                if (data.values) {
+                    bookings = data.values.map(row => ({
+                        id: row[0],
+                        facility: row[1],
+                        date: row[2],
+                        time: row[3],
+                        booker: row[4],
+                        contact: row[5],
+                        purpose: row[6],
+                        attendees: parseInt(row[7]) || 0,
+                        price: parseInt(row[8]) || 0,
+                        paid: row[9] === 'TRUE',
+                        paymentDate: row[10] || '',
+                        timestamp: row[11] || ''
+                    }));
+                    
+                    displayBookings();
+                    updateFacilityStatuses();
+                    
+                    syncStatus.textContent = "✅ Synced with database - All users see same data";
+                    syncStatus.className = "sync-status sync-online";
+                } else {
+                    bookings = [];
+                    displayBookings();
+                    syncStatus.textContent = "✅ Database connected - No bookings yet";
+                    syncStatus.className = "sync-status sync-online";
+                }
+            } catch (error) {
+                console.error('Error loading bookings:', error);
+                syncStatus.textContent = "❌ Offline - Using local data only";
+                syncStatus.className = "sync-status sync-offline";
+                showNotification('Could not connect to database. Using offline mode.', 'error');
+            }
+        }
+
+        // Add booking to Google Sheets
+        async function addBookingToSheet(bookingData) {
+            try {
+                const newRow = [
+                    new Date().getTime().toString(),
+                    bookingData.facility,
+                    bookingData.date,
+                    bookingData.time,
+                    bookingData.booker,
+                    bookingData.contact,
+                    bookingData.purpose,
+                    bookingData.attendees.toString(),
+                    bookingData.price.toString(),
+                    bookingData.paid ? 'TRUE' : 'FALSE',
+                    bookingData.paymentDate,
+                    new Date().toISOString()
+                ];
+
+                const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/Sheet1!A:L:append?valueInputOption=RAW&key=${API_KEY}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        values: [newRow]
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to save booking');
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('Error adding booking:', error);
+                throw error;
+            }
+        }
+
+        // Handle form submission
+        bookingForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const facility = document.getElementById('facility').value;
+            const date = document.getElementById('bookingDate').value;
+            const time = document.getElementById('bookingTime').value;
+            const booker = document.getElementById('bookerName').value;
+            const contact = document.getElementById('contactNumber').value;
+            const purpose = document.getElementById('purpose').value;
+            const attendees = parseInt(document.getElementById('attendees').value);
+            const paid = paymentStatus.checked;
+            const paymentDate = paid ? document.getElementById('paymentDate').value : '';
+            
+            // Validate capacity
+            const capacity = facilityCapacities[facility];
+            if (attendees > capacity) {
+                showNotification(`Number of attendees (${attendees}) exceeds facility capacity (${capacity})!`, 'error');
+                return;
+            }
+            
+            // Check if facility is already booked on the same date
+            const isAlreadyBooked = bookings.some(booking => 
+                booking.facility === getFacilityName(facility) && 
+                booking.date === date
+            );
+            
+            if (isAlreadyBooked) {
+                showNotification(`The ${getFacilityName(facility)} is already booked on ${formatDate(date)}. Please choose another date.`, 'error');
+                return;
+            }
+            
+            try {
+                const newBooking = {
+                    facility: getFacilityName(facility),
+                    date: date,
+                    time: time,
+                    booker: booker,
+                    contact: contact,
+                    purpose: purpose,
+                    attendees: attendees,
+                    price: facilityPrices[facility],
+                    paid: paid,
+                    paymentDate: paymentDate
+                };
+                
+                await addBookingToSheet(newBooking);
+                showNotification(`Booking for ${getFacilityName(facility)} on ${formatDate(date)} has been added successfully!`, 'success');
+                
+                // Refresh data from sheet
+                await loadBookingsFromSheet();
+                
+                // Reset form
+                clearForm();
+                
+            } catch (error) {
+                showNotification('Error saving booking. Please try again.', 'error');
+            }
+        });
+
+        // Clear form
+        function clearForm() {
+            bookingForm.reset();
+            paymentDetails.style.display = 'none';
+            paymentStatusText.textContent = "Not Paid";
+            priceDisplay.textContent = 'Selected Facility Price: KSh 0';
+        }
+
+        // Refresh data manually
+        function refreshData() {
+            loadBookingsFromSheet();
+            showNotification('Data refreshed from database', 'success');
+        }
+
+        // Display bookings in table
+        function displayBookings() {
+            bookingsList.innerHTML = '';
+            
+            if (bookings.length === 0) {
+                bookingsList.innerHTML = '<tr><td colspan="9" style="text-align: center;">No bookings found in database</td></tr>';
+                return;
+            }
+            
+            // Sort by date (newest first)
+            const sortedBookings = [...bookings].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedBookings.forEach(booking => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${booking.facility}</td>
+                    <td>${formatDate(booking.date)}</td>
+                    <td>${booking.time}</td>
+                    <td>${booking.booker}<br><small>${booking.contact}</small></td>
+                    <td>${booking.attendees}/${facilityCapacities[getFacilityValue(booking.facility)]}</td>
+                    <td>${booking.purpose}</td>
+                    <td>KSh ${booking.price.toLocaleString()}</td>
+                    <td><span class="${booking.paid ? 'payment-paid' : 'payment-pending'}">${booking.paid ? 'Paid' : 'Pending'}</span></td>
+                    <td><span class="status-booked">Booked</span></td>
+                `;
+                bookingsList.appendChild(row);
+            });
+        }
+
+        // Update facility statuses
+        function updateFacilityStatuses() {
+            const today = new Date().toISOString().split('T')[0];
+            
+            ['Swimming Pool', 'Main Conference Hall', 'Amphitheatre'].forEach(facility => {
+                const isBookedToday = bookings.some(booking => 
+                    booking.facility === facility && booking.date === today
+                );
+                
+                const statusElement = document.getElementById(getFacilityId(facility));
+                if (statusElement) {
+                    if (isBookedToday) {
+                        statusElement.textContent = "Booked Today";
+                        statusElement.className = "status-booked";
+                    } else {
+                        statusElement.textContent = "Available";
+                        statusElement.className = "status-available";
+                    }
+                }
+            });
+        }
+
+        // Helper functions
+        function getFacilityName(value) {
+            switch(value) {
+                case 'swimming-pool': return 'Swimming Pool';
+                case 'conference-hall': return 'Main Conference Hall';
+                case 'amphitheatre': return 'Amphitheatre';
+                default: return '';
+            }
+        }
+
+        function getFacilityValue(name) {
+            switch(name) {
+                case 'Swimming Pool': return 'swimming-pool';
+                case 'Main Conference Hall': return 'conference-hall';
+                case 'Amphitheatre': return 'amphitheatre';
+                default: return '';
+            }
+        }
+
+        function getFacilityId(name) {
+            switch(name) {
+                case 'Swimming Pool': return 'pool-status';
+                case 'Main Conference Hall': return 'conference-status';
+                case 'Amphitheatre': return 'amphitheatre-status';
+                default: return '';
+            }
+        }
+
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString(undefined, options);
+        }
+
+        function showNotification(message, type) {
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.style.display = 'block';
+            setTimeout(() => { notification.style.display = 'none'; }, 5000);
+        }
+    </script>
+</body>
+</html>
